@@ -4,7 +4,7 @@
     và tự động kiểm tra MD5 checksum.
 
 .DESCRIPTION
-    Script truy vấn metadata công khai của bộ sưu tập "vmwareworkstationarchive" trên
+    Script truy vấn metadata công khai của bộ sưu tập VMware trên
     Archive.org, cho phép liệt kê / chọn phiên bản, tải về (hỗ trợ resume) và đối chiếu MD5
     với metadata để đảm bảo tính toàn vẹn của file.
 
@@ -49,13 +49,10 @@ param(
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Item         = 'vmwareworkstationarchive'
-$MetadataUrl  = "https://archive.org/metadata/$Item"
-$DownloadBase = "https://archive.org/download/$Item"
+$Items = @('vmwareworkstationarchive', 'vmware-workstation-pro_26h1')
 
 function Get-WorkstationCatalog {
     Write-Host 'Đang lấy danh sách từ Archive.org...' -ForegroundColor DarkGray
-    $meta = Invoke-RestMethod -Uri $MetadataUrl -TimeoutSec 60
 
     $isMac = $Platform -in 'macOS', 'Fusion'
     $isWin = $Platform -eq 'Windows'
@@ -63,32 +60,48 @@ function Get-WorkstationCatalog {
 
     $ext = if ($isMac) { '\.dmg$' } elseif ($isWin) { '\.exe$' } else { '\.bundle$' }
 
-    $catalog = foreach ($f in $meta.files) {
-        if ($f.name -notmatch $ext) { continue }
-        if ($isMac) {
-            if ($f.name -notmatch '(^|/)Fusion/') { continue }
+    $seen = @{}
+    $catalog = foreach ($item in $Items) {
+        $metaUrl = "https://archive.org/metadata/$item"
+        try {
+            $meta = Invoke-RestMethod -Uri $metaUrl -TimeoutSec 45
         }
-        else {
-            if ($f.name -notmatch 'orkstation') { continue }
-            $isLinuxPath = $f.name -match '(^|/)Linux/'
-            if ($isLin -and -not $isLinuxPath) { continue }
-            if ($isWin -and $isLinuxPath) { continue }
+        catch {
+            continue
         }
 
-        $leaf = Split-Path $f.name -Leaf
-        $ver =
-            if     ($leaf -match '-(\d{2}H\d(?:u\d)?)-')      { $matches[1] }   # 26H1u1, 26H1, 25H2u1
-            elseif ($leaf -match 'full-(\d+\.\d+\.\d+)-')     { $matches[1] }   # 17.6.4
-            elseif ($leaf -match '-(\d+\.\d+\.\d+)-')         { $matches[1] }   # 13.6.4, 3.2.1
-            else                                              { $leaf }
+        foreach ($f in $meta.files) {
+            if ($f.name -notmatch $ext) { continue }
+            if ($isMac) {
+                if ($f.name -notmatch '(^|/)Fusion/') { continue }
+            }
+            else {
+                if ($f.name -notmatch 'orkstation') { continue }
+                $isLinuxPath = ($f.name -match '(^|/)Linux/' -or $f.name -match '\.bundle$')
+                if ($isLin -and -not $isLinuxPath) { continue }
+                if ($isWin -and ($f.name -match '(^|/)Linux/' -or $f.name -match '\.bundle$')) { continue }
+            }
 
-        [PSCustomObject]@{
-            Version  = $ver
-            Platform = if ($isMac) { 'macOS' } else { $Platform }
-            FileName = $leaf
-            Path     = $f.name
-            Md5      = $f.md5
-            SizeMB   = if ($f.size) { [math]::Round([long]$f.size / 1MB, 2) } else { $null }
+            $leaf = Split-Path $f.name -Leaf
+            if ($seen.ContainsKey($leaf)) { continue }
+            $seen[$leaf] = $true
+
+            $ver =
+                if     ($leaf -match '-(\d{2}H\d(?:u\d)?)-')      { $matches[1] }   # 26H1u1, 26H1, 25H2u1
+                elseif ($leaf -match 'full-(\d+\.\d+\.\d+)-')     { $matches[1] }   # 17.6.4
+                elseif ($leaf -match '-(\d+\.\d+\.\d+)-')         { $matches[1] }   # 13.6.4, 3.2.1
+                else                                              { $leaf }
+
+            [PSCustomObject]@{
+                Version  = $ver
+                Platform = if ($isMac) { 'macOS' } else { $Platform }
+                FileName = $leaf
+                Item     = $item
+                Path     = $f.name
+                Url      = "https://archive.org/download/$item/$($f.name)"
+                Md5      = $f.md5
+                SizeMB   = if ($f.size) { [math]::Round([long]$f.size / 1MB, 2) } else { $null }
+            }
         }
     }
 
@@ -103,7 +116,7 @@ function Invoke-Download {
     param([Parameter(Mandatory)] $Entry)
 
     if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
-    $url     = "$DownloadBase/$($Entry.Path)"
+    $url     = $Entry.Url
     $outPath = Join-Path $OutDir $Entry.FileName
 
     Write-Host ''

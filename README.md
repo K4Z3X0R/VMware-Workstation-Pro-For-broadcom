@@ -35,7 +35,7 @@
 | Nền tảng | Ứng dụng | Phiên bản / Build | File | Tải về trực tiếp (Archive.org) |
 | -------- | -------- | ----------------- | ---- | :----------------------------: |
 | 🪟 **Windows** | VMware Workstation Pro | **26H1u1** (`25688693`) | `VMware-Workstation-Full-26H1u1-25688693.exe` | [![Tải về](https://img.shields.io/badge/⬇️_Tải_bản_Windows-654FF0?style=flat-square&logo=internetarchive&logoColor=white)](https://archive.org/download/vmwareworkstationarchive/26H1/VMware-Workstation-Full-26H1u1-25688693.exe) |
-| 🐧 **Linux** | VMware Workstation Pro | **26H1** (`25388281`) | `VMware-Workstation-Full-26H1-25388281.x86_64.bundle` | [![Tải về](https://img.shields.io/badge/⬇️_Tải_bản_Linux-654FF0?style=flat-square&logo=internetarchive&logoColor=white)](https://archive.org/download/vmwareworkstationarchive/Linux/26H1/VMware-Workstation-Full-26H1-25388281.x86_64.bundle) |
+| 🐧 **Linux** | VMware Workstation Pro | **26H1u1** (`25688693`) | `VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle` | [![Tải về](https://img.shields.io/badge/⬇️_Tải_bản_Linux-654FF0?style=flat-square&logo=internetarchive&logoColor=white)](https://archive.org/download/vmware-workstation-pro_26h1/VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle) |
 | 🍎 **macOS** | VMware Fusion Pro | **26H1u1** (`25689522`) | `VMware-Fusion-26H1u1-25689522_universal.dmg` | [![Tải về](https://img.shields.io/badge/⬇️_Tải_bản_macOS-654FF0?style=flat-square&logo=internetarchive&logoColor=white)](https://archive.org/download/vmwareworkstationarchive/Fusion/26H1/VMware-Fusion-26H1u1-25689522_universal.dmg) |
 
 > 💡 Hoặc sử dụng **[script tải tự động](#-script-tải-tự-động-auto-download)** để tự động kiểm tra checksum và tải về máy.
@@ -64,6 +64,7 @@
 <summary><b>🐧 Linux Applications (VMware Workstation Pro)</b></summary>
 <br>
 
+* [VMware Workstation Pro 26H1u1 for Linux](#vmware-workstation-pro-26h1u1-for-linux) 🆕
 * [VMware Workstation Pro 26H1 for Linux](#vmware-workstation-pro-26h1-for-linux)
 * [VMware Workstation Pro 25H2u1 for Linux](#vmware-workstation-pro-25h2u1-for-linux)
 * [VMware Workstation Pro 25H2 for Linux](#vmware-workstation-pro-25h2-for-linux)
@@ -317,6 +318,28 @@
 ---
 
 # 🐧 Linux Applications
+
+## VMware Workstation Pro 26H1u1 for Linux
+
+| Thông tin                     | Chi tiết                                                           |
+| ----------------------------- | ------------------------------------------------------------------ |
+| **Tên ứng dụng**              | VMware Workstation Pro 26H1u1 for Linux                            |
+| **Tên file**                  | `VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle`            |
+| **Dung lượng**                | `349.83 MB`                                                        |
+| **Build Number**              | `25688693`                                                         |
+| **Release Level Info**        | `546860`                                                           |
+| **Ngày phát hành**            | `Oct 18, 2026`                                                     |
+| **Ngày cập nhật / file date** | `Oct 18, 2026`                                                     |
+| **SHA-256**                   | `da823c853cc7e57be7b9b070c8aed20fe9d75fd519ae6f175ab1dafc7283002e` |
+| **MD5**                       | `acb1c4fe55a00a5406bba8c7a1f9a002`                                 |
+
+### ⬇️ Download
+
+[![Archive.org](https://img.shields.io/badge/⭐_Download-Archive.org_(vĩnh_viễn)-654FF0?style=for-the-badge&logo=internetarchive&logoColor=white)](https://archive.org/download/vmware-workstation-pro_26h1/VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle)
+
+👉 **Link trực tiếp:** [VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle](https://archive.org/download/vmware-workstation-pro_26h1/VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle)
+
+---
 
 ## VMware Workstation Pro 26H1 for Linux
 
@@ -1019,7 +1042,7 @@ chmod +x get-vmware-workstation.sh
 
 ./get-vmware-workstation.sh                      # Menu tương tác (tự động nhận diện Linux hoặc macOS)
 ./get-vmware-workstation.sh --list               # Liệt kê phiên bản có sẵn
-./get-vmware-workstation.sh --version 26H1       # Tải thẳng phiên bản 26H1 (Linux)
+./get-vmware-workstation.sh --version 26H1u1     # Tải thẳng phiên bản 26H1u1 (Linux)
 ./get-vmware-workstation.sh --platform macos -l  # Liệt kê các bản macOS Fusion
 ./get-vmware-workstation.sh --platform windows -l # Liệt kê các bản Windows
 ```
@@ -1070,12 +1093,12 @@ Get-FileHash .\VMware-Workstation-Full-26H1u1-25688693.exe -Algorithm MD5
 
 **1. Kiểm tra SHA-256:**
 ```bash
-sha256sum ./VMware-Workstation-Full-26H1-25388281.x86_64.bundle
+sha256sum ./VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle
 ```
 
 **2. Kiểm tra MD5:**
 ```bash
-md5sum ./VMware-Workstation-Full-26H1-25388281.x86_64.bundle
+md5sum ./VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle
 ```
 
 </details>
@@ -1122,20 +1145,21 @@ md5 ./VMware-Fusion-26H1u1-25689522_universal.dmg
 |   8 | VMware Workstation Pro | Windows | **17.6.1** (`24319023`) | `447.93 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/17.x/VMware-workstation-full-17.6.1-24319023.exe) |
 |   9 | VMware Workstation Pro | Windows | **17.6.0** (`24238078`) | `447.97 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/17.x/VMware-workstation-full-17.6.0-24238078.exe) |
 |  10 | VMware Workstation Pro | Windows | **17.5.2** (`23775571`) | `618.26 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/17.x/VMware-workstation-full-17.5.2-23775571.exe) |
-|  11 | VMware Workstation Pro | Linux | **26H1** (`25388281`) | `325.03 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/26H1/VMware-Workstation-Full-26H1-25388281.x86_64.bundle) |
-|  12 | VMware Workstation Pro | Linux | **25H2u1** (`25219725`) | `296.22 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/25H2/VMware-Workstation-Full-25H2u1-25219725.x86_64.bundle) |
-|  13 | VMware Workstation Pro | Linux | **25H2** (`24995812`) | `295.19 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/25H2/VMware-Workstation-Full-25H2-24995812.x86_64.bundle) |
-|  14 | VMware Workstation Pro | Linux | **17.6.4** (`24832109`) | `339.46 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.4-24832109.x86_64.bundle) |
-|  15 | VMware Workstation Pro | Linux | **17.6.3** (`24583834`) | `335.21 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.3-24583834.x86_64.bundle) |
-|  16 | VMware Workstation Pro | Linux | **17.6.2** (`24409262`) | `372.49 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.2-24409262.x86_64.bundle) |
-|  17 | VMware Workstation Pro | Linux | **17.6.1** (`24319023`) | `372.46 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.1-24319023.x86_64.bundle) |
-|  18 | VMware Workstation Pro | Linux | **17.6.0** (`24238078`) | `372.46 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.0-24238078.x86_64.bundle) |
-|  19 | VMware Workstation Pro | Linux | **17.5.2** (`23775571`) | `510.58 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.5.2-23775571.x86_64.bundle) |
-|  20 | VMware Fusion Pro | macOS | **26H1u1** (`25689522`) | `497.25 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/26H1/VMware-Fusion-26H1u1-25689522_universal.dmg) |
-|  21 | VMware Fusion Pro | macOS | **26H1** (`25388279`) | `480.71 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/26H1/VMware-Fusion-26H1-25388279_universal.dmg) |
-|  22 | VMware Fusion Pro | macOS | **25H2u1** (`25219963`) | `484.82 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/25H2/VMware-Fusion-25H2u1-25219963_universal.dmg) |
-|  23 | VMware Fusion Pro | macOS | **25H2** (`24995814`) | `484.58 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/25H2/VMware-Fusion-25H2-24995814_universal.dmg) |
-|  24 | VMware Fusion Pro | macOS | **13.6.4** (`24832108`) | `530.91 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/13.x/VMware-Fusion-13.6.4-24832108_universal.dmg) |
+|  11 | VMware Workstation Pro | Linux | **26H1u1** (`25688693`) | `349.83 MB` | [⬇️ Download](https://archive.org/download/vmware-workstation-pro_26h1/VMware-Workstation-Full-26H1u1-25688693.x86_64.bundle) |
+|  12 | VMware Workstation Pro | Linux | **26H1** (`25388281`) | `325.03 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/26H1/VMware-Workstation-Full-26H1-25388281.x86_64.bundle) |
+|  13 | VMware Workstation Pro | Linux | **25H2u1** (`25219725`) | `296.22 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/25H2/VMware-Workstation-Full-25H2u1-25219725.x86_64.bundle) |
+|  14 | VMware Workstation Pro | Linux | **25H2** (`24995812`) | `295.19 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/25H2/VMware-Workstation-Full-25H2-24995812.x86_64.bundle) |
+|  15 | VMware Workstation Pro | Linux | **17.6.4** (`24832109`) | `339.46 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.4-24832109.x86_64.bundle) |
+|  16 | VMware Workstation Pro | Linux | **17.6.3** (`24583834`) | `335.21 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.3-24583834.x86_64.bundle) |
+|  17 | VMware Workstation Pro | Linux | **17.6.2** (`24409262`) | `372.49 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.2-24409262.x86_64.bundle) |
+|  18 | VMware Workstation Pro | Linux | **17.6.1** (`24319023`) | `372.46 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.1-24319023.x86_64.bundle) |
+|  19 | VMware Workstation Pro | Linux | **17.6.0** (`24238078`) | `372.46 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.6.0-24238078.x86_64.bundle) |
+|  20 | VMware Workstation Pro | Linux | **17.5.2** (`23775571`) | `510.58 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Linux/17.x/VMware-Workstation-Full-17.5.2-23775571.x86_64.bundle) |
+|  21 | VMware Fusion Pro | macOS | **26H1u1** (`25689522`) | `497.25 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/26H1/VMware-Fusion-26H1u1-25689522_universal.dmg) |
+|  22 | VMware Fusion Pro | macOS | **26H1** (`25388279`) | `480.71 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/26H1/VMware-Fusion-26H1-25388279_universal.dmg) |
+|  23 | VMware Fusion Pro | macOS | **25H2u1** (`25219963`) | `484.82 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/25H2/VMware-Fusion-25H2u1-25219963_universal.dmg) |
+|  24 | VMware Fusion Pro | macOS | **25H2** (`24995814`) | `484.58 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/25H2/VMware-Fusion-25H2-24995814_universal.dmg) |
+|  25 | VMware Fusion Pro | macOS | **13.6.4** (`24832108`) | `530.91 MB` | [⬇️ Download](https://archive.org/download/vmwareworkstationarchive/Fusion/13.x/VMware-Fusion-13.6.4-24832108_universal.dmg) |
 
 ---
 

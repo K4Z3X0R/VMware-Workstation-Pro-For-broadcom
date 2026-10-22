@@ -8,14 +8,12 @@
 #   ./get-vmware-workstation.sh --list                    # liệt kê phiên bản Linux
 #   ./get-vmware-workstation.sh --platform macos --list   # liệt kê phiên bản macOS Fusion
 #   ./get-vmware-workstation.sh --platform windows --list # liệt kê phiên bản Windows
-#   ./get-vmware-workstation.sh --version 26H1            # tải thẳng bản 26H1
+#   ./get-vmware-workstation.sh --version 26H1u1         # tải thẳng bản 26H1u1
 #   ./get-vmware-workstation.sh --out ~/Downloads --version 17.6.4
 #
 set -euo pipefail
 
-ITEM="vmwareworkstationarchive"
-METADATA_URL="https://archive.org/metadata/${ITEM}"
-DOWNLOAD_BASE="https://archive.org/download/${ITEM}"
+ITEMS=("vmwareworkstationarchive" "vmware-workstation-pro_26h1")
 
 VERSION=""
 OUTDIR="${PWD}"
@@ -55,71 +53,78 @@ case "$PLATFORM" in
     *) echo "Platform không hợp lệ: $PLATFORM (hỗ trợ: linux, windows, macos)" >&2; exit 1 ;;
 esac
 
-# --- Lấy catalog: in ra các dòng "path<TAB>md5<TAB>size<TAB>ver<TAB>leaf" sắp xếp mới nhất lên đầu ---
+# --- Lấy catalog: in ra các dòng "url<TAB>md5<TAB>size<TAB>ver<TAB>leaf" sắp xếp mới nhất lên đầu ---
 fetch_catalog() {
-    local tmp_json
-    tmp_json="$(mktemp 2>/dev/null || echo "/tmp/archive_meta_$$.json")"
-    trap 'rm -f "$tmp_json"' RETURN
-
-    curl -fsSL "$METADATA_URL" -o "$tmp_json"
-
     local py_bin=""
-    if command -v python3 >/dev/null 2>&1; then
+    if command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
         py_bin="python3"
-    elif command -v python >/dev/null 2>&1; then
+    elif command -v python >/dev/null 2>&1 && python --version >/dev/null 2>&1; then
         py_bin="python"
     fi
 
     if [[ -n "$py_bin" ]]; then
-        "$py_bin" - "$PLATFORM" "$tmp_json" <<'PYEOF'
-import sys, json, re
+        "$py_bin" - "$PLATFORM" <<'PYEOF'
+import sys, json, re, urllib.request
 
 platform = sys.argv[1].lower()
-json_file = sys.argv[2]
+items = ["vmwareworkstationarchive", "vmware-workstation-pro_26h1"]
 
-with open(json_file, 'r', encoding='utf-8', errors='ignore') as f:
-    data = json.load(f)
+seen = set()
+catalog = []
 
-def parse_entry(f):
-    name = f.get("name", "")
-    if platform == "linux":
-        if not name.endswith(".bundle") or "orkstation" not in name or not re.search(r"(^|/)Linux/", name):
-            return None
-    elif platform == "windows":
-        if not name.endswith(".exe") or "orkstation" not in name or re.search(r"(^|/)Linux/", name):
-            return None
-    elif platform in ("macos", "darwin", "fusion"):
-        if not name.endswith(".dmg") or not re.search(r"(^|/)Fusion/", name):
-            return None
+for item in items:
+    url = f"https://archive.org/metadata/{item}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            for f in data.get("files", []):
+                name = f.get("name", "")
+                if platform == "linux":
+                    if not (name.endswith(".bundle") and "orkstation" in name and ("Linux/" in name or item == "vmware-workstation-pro_26h1")):
+                        continue
+                elif platform == "windows":
+                    if not (name.endswith(".exe") and "orkstation" in name and "Linux/" not in name):
+                        continue
+                elif platform in ("macos", "darwin", "fusion"):
+                    if not (name.endswith(".dmg") and "Fusion/" in name):
+                        continue
 
-    leaf = name.split("/")[-1]
-    m_h = re.search(r"-(\d{2}H\d(?:u\d)?)-", leaf)
-    m_v = re.search(r"-(\d+\.\d+\.\d+)-", leaf)
-    if m_h:
-        ver = m_h.group(1)
-        sort_key = (3, ver)
-    elif m_v:
-        ver = m_v.group(1)
-        try:
-            parts = [int(x) for x in ver.split(".")]
-        except Exception:
-            parts = [0, 0, 0]
-        sort_key = (2, parts)
-    else:
-        ver = leaf
-        sort_key = (1, [0])
+                leaf = name.split("/")[-1]
+                if leaf in seen:
+                    continue
+                seen.add(leaf)
 
-    return (sort_key, name, f.get("md5", ""), str(f.get("size", "0")), ver, leaf)
+                m_h = re.search(r"-(\d{2}H\d(?:u\d)?)-", leaf)
+                m_v = re.search(r"-(\d+\.\d+\.\d+)-", leaf)
+                if m_h:
+                    ver = m_h.group(1)
+                    sort_key = (3, ver)
+                elif m_v:
+                    ver = m_v.group(1)
+                    try:
+                        parts = [int(x) for x in ver.split(".")]
+                    except Exception:
+                        parts = [0, 0, 0]
+                    sort_key = (2, parts)
+                else:
+                    ver = leaf
+                    sort_key = (1, [0])
 
-items = [parse_entry(f) for f in data.get("files", [])]
-items = [x for x in items if x is not None]
-items.sort(key=lambda x: x[0], reverse=True)
+                dl_url = f"https://archive.org/download/{item}/{name}"
+                catalog.append((sort_key, dl_url, f.get("md5", ""), str(f.get("size", "0")), ver, leaf))
+    except Exception:
+        pass
 
-for _, path, md5, size, ver, leaf in items:
-    print(f"{path}\t{md5}\t{size}\t{ver}\t{leaf}")
+catalog.sort(key=lambda x: x[0], reverse=True)
+for _, dl_url, md5, size, ver, leaf in catalog:
+    print(f"{dl_url}\t{md5}\t{size}\t{ver}\t{leaf}")
 PYEOF
     elif command -v jq >/dev/null 2>&1; then
-        # Fallback jq cho Linux nếu không có Python
+        local tmp_json
+        tmp_json="$(mktemp 2>/dev/null || echo "/tmp/archive_meta_$$.json")"
+        trap 'rm -f "$tmp_json"' RETURN
+        curl -fsSL "https://archive.org/metadata/vmwareworkstationarchive" -o "$tmp_json"
         jq -r --arg p "$PLATFORM" '
             .files[]
             | select(
@@ -127,7 +132,7 @@ PYEOF
                 elif $p == "windows" then (.name | test("\\.exe$") and test("orkstation") and (test("(^|/)Linux/") | not))
                 else (.name | test("\\.dmg$") and test("(^|/)Fusion/")) end
             )
-            | [.name, .md5, (.size|tostring), (.name | split("/")[-1]), (.name | split("/")[-1])] | @tsv' "$tmp_json"
+            | [("https://archive.org/download/vmwareworkstationarchive/" + .name), .md5, (.size|tostring), (.name | split("/")[-1]), (.name | split("/")[-1])] | @tsv' "$tmp_json"
     else
         echo "Cần 'python3', 'python' hoặc 'jq' để phân tích metadata." >&2
         exit 1
@@ -139,10 +144,10 @@ mapfile -t LINES < <(fetch_catalog)
 [[ ${#LINES[@]} -gt 0 ]] || { echo "Không tìm thấy phiên bản nào cho $PLAT_LABEL." >&2; exit 1; }
 
 # Mảng song song
-declare -a P_PATH P_MD5 P_SIZE P_VER P_LEAF
+declare -a P_URL P_MD5 P_SIZE P_VER P_LEAF
 for line in "${LINES[@]}"; do
-    IFS=$'\t' read -r path md5 size ver leaf <<<"$line"
-    P_PATH+=("$path"); P_MD5+=("$md5"); P_SIZE+=("$size")
+    IFS=$'\t' read -r url md5 size ver leaf <<<"$line"
+    P_URL+=("$url"); P_MD5+=("$md5"); P_SIZE+=("$size")
     P_VER+=("$ver"); P_LEAF+=("$leaf")
 done
 
@@ -179,7 +184,7 @@ else
     idx=$((choice-1))
 fi
 
-URL="${DOWNLOAD_BASE}/${P_PATH[$idx]}"
+URL="${P_URL[$idx]}"
 mkdir -p "$OUTDIR"
 OUT="${OUTDIR%/}/${P_LEAF[$idx]}"
 
@@ -206,7 +211,7 @@ if [[ "$ACTUAL" == "$EXPECT" ]]; then
 else
     echo "❌ MD5 KHÔNG KHỚP!"
     echo "   Mong đợi: $EXPECT"
-    echo "   Thực tế : $actual"
+    echo "   Thực tế : $ACTUAL"
     echo "File có thể bị hỏng — hãy tải lại." >&2
     exit 1
 fi
