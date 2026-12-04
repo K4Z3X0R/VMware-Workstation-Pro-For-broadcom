@@ -1,0 +1,29 @@
+name: Scripts & Archive Verification
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+jobs:
+  verify-scripts:
+    name: Syntax Check (Bash & PowerShell)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate Bash script syntax
+        run: bash -n scripts/get-vmware-workstation.sh
+      - name: Validate PowerShell script syntax (AST)
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile('scripts/Get-VMwareWorkstation.ps1', [ref]$null, [ref]$errors) | Out-Null
+          if ($errors -and $errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PowerShell AST syntax valid (0 errors)"
+      - name: Verify README integrity
+        run: test -s README.md && grep -q "SHA-256" README.md
